@@ -66,7 +66,7 @@ def test_registers_manifest_keys_and_js_once():
     assert asyncio.run(pwa_links.async_setup_entry(hass, SimpleNamespace())) is True
 
     assert len(RECORDED["static_paths"]) == 1
-    assert RECORDED["extra_js"] == ["/pwa_links/pwa-links.js?v=2.0.0"]
+    assert RECORDED["extra_js"] == ["/pwa_links/pwa-links.js?v=1.0.1"]
     assert RECORDED["manifest_keys"] == {
         "protocol_handlers": [
             {"protocol": "web+homeassistant", "url": "/?ha_protocol=%s"}
