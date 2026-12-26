@@ -1,0 +1,13 @@
+{
+  "domain": "pwa_links",
+  "name": "PWA Links",
+  "codeowners": ["@benrafshoon"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/benrafshoon/ha-pwa-links",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/benrafshoon/ha-pwa-links/issues",
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
