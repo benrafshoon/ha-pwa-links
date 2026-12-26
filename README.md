@@ -17,7 +17,7 @@ Registers a `web+homeassistant://` custom protocol handler and `focus-existing` 
 
 ### Enable the integration
 
-1. Either add **PWA Links** via **Settings → Devices & Services → Add Integration**, or add `pwa_links:` to `configuration.yaml`.
+1. Add **PWA Links** via **Settings → Devices & Services → Add Integration**.
 2. Reinstall (or refresh) your Home Assistant Chrome/Edge PWA so the browser registers `web+homeassistant://` with the OS.
 
 ## Usage

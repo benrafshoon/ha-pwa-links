@@ -15,15 +15,11 @@ def _install_stubs() -> dict[str, object]:
         "manifest_keys": {},
     }
 
-    def _pkg(name: str) -> types.ModuleType:
-        mod = types.ModuleType(name)
-        mod.__path__ = []
-        sys.modules[name] = mod
-        return mod
-
-    for name in ("homeassistant", "homeassistant.components", "homeassistant.helpers"):
+    for name in ("homeassistant", "homeassistant.components"):
         if name not in sys.modules:
-            _pkg(name)
+            mod = types.ModuleType(name)
+            mod.__path__ = []
+            sys.modules[name] = mod
 
     core_mod = types.ModuleType("homeassistant.core")
     core_mod.HomeAssistant = object
@@ -43,21 +39,17 @@ def _install_stubs() -> dict[str, object]:
     http_mod.StaticPathConfig = lambda url, path, cache_headers=False: (url, path, cache_headers)
     sys.modules["homeassistant.components.http"] = http_mod
 
-    cv_mod = types.ModuleType("homeassistant.helpers.config_validation")
-    cv_mod.empty_config_schema = lambda domain: (lambda cfg: cfg)
-    sys.modules["homeassistant.helpers.config_validation"] = cv_mod
-    sys.modules["homeassistant.helpers"].config_validation = cv_mod
-
-    typing_mod = types.ModuleType("homeassistant.helpers.typing")
-    typing_mod.ConfigType = dict
-    sys.modules["homeassistant.helpers.typing"] = typing_mod
-
     return recorded
 
 
 RECORDED = _install_stubs()
 
-from custom_components.pwa_links import async_setup, async_setup_entry  # noqa: E402
+import custom_components.pwa_links as pwa_links  # noqa: E402
+
+
+def test_config_entry_only_no_yaml_setup():
+    assert not hasattr(pwa_links, "async_setup")
+    assert not hasattr(pwa_links, "CONFIG_SCHEMA")
 
 
 def test_registers_manifest_keys_and_js_once():
@@ -69,11 +61,12 @@ def test_registers_manifest_keys_and_js_once():
         http=SimpleNamespace(async_register_static_paths=_register_static_paths),
     )
 
-    assert asyncio.run(async_setup(hass, {"pwa_links": {}})) is True
-    assert asyncio.run(async_setup_entry(hass, SimpleNamespace())) is True
+    assert asyncio.run(pwa_links.async_setup_entry(hass, SimpleNamespace())) is True
+    assert asyncio.run(pwa_links.async_unload_entry(hass, SimpleNamespace())) is True
+    assert asyncio.run(pwa_links.async_setup_entry(hass, SimpleNamespace())) is True
 
     assert len(RECORDED["static_paths"]) == 1
-    assert RECORDED["extra_js"] == ["/pwa_links/pwa-links.js?v=1.0.0"]
+    assert RECORDED["extra_js"] == ["/pwa_links/pwa-links.js?v=2.0.0"]
     assert RECORDED["manifest_keys"] == {
         "protocol_handlers": [
             {"protocol": "web+homeassistant", "url": "/?ha_protocol=%s"}
